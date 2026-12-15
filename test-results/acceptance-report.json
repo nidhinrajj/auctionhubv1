@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-12-15T13:09:12.927Z",
+  "buildStatus": "failed",
+  "suites": 5,
+  "executed": 9,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "title": "login page loads and forgot-password flow sends reset request",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Authentication and account recovery > login page loads and forgot-password flow sends reset request",
+      "status": "passed",
+      "duration": 1004,
+      "error": ""
+    },
+    {
+      "title": "valid sign-in opens the admin application",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Authentication and account recovery > valid sign-in opens the admin application",
+      "status": "passed",
+      "duration": 1609,
+      "error": ""
+    },
+    {
+      "title": "all admin navigation pages render without runtime errors",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Admin navigation and major pages > all admin navigation pages render without runtime errors",
+      "status": "passed",
+      "duration": 4224,
+      "error": ""
+    },
+    {
+      "title": "presentation mode opens successfully",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Admin navigation and major pages > presentation mode opens successfully",
+      "status": "passed",
+      "duration": 2159,
+      "error": ""
+    },
+    {
+      "title": "add player saves and edit dropdowns are available",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Player master data > add player saves and edit dropdowns are available",
+      "status": "timedOut",
+      "duration": 31505,
+      "error": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+    },
+    {
+      "title": "remove player asks for confirmation and removes the row",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Player master data > remove player asks for confirmation and removes the row",
+      "status": "timedOut",
+      "duration": 31248,
+      "error": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+    },
+    {
+      "title": "Excel template download is available",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Player master data > Excel template download is available",
+      "status": "passed",
+      "duration": 1474,
+      "error": ""
+    },
+    {
+      "title": "captain view hides admin-only pages",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Tournament and captain views > captain view hides admin-only pages",
+      "status": "passed",
+      "duration": 848,
+      "error": ""
+    },
+    {
+      "title": "tournament page allows creating a tournament",
+      "fullTitle": " > chromium > auction.acceptance.spec.mjs > Tournament and captain views > tournament page allows creating a tournament",
+      "status": "passed",
+      "duration": 1527,
+      "error": ""
+    }
+  ]
+}
