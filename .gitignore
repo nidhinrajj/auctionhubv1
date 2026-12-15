@@ -1,0 +1,12 @@
+# Dependencies are installed by npm on every machine and on the server
+node_modules/
+
+# Build output and test reports
+dist/
+test-results/
+acceptance-reports/
+playwright-report/
+
+# Local secrets
+.env.local
+.env.*.local
