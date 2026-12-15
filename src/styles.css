@@ -500,3 +500,64 @@ button.ptable-row:hover{box-shadow:inset 3px 0 0 #4b9bff}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* =====================================================================
+   UI/UX pass (ui-ux-pro-max rules): typography, icons, legibility, states
+   ===================================================================== */
+:root{
+ --font-body:"Inter Variable",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --font-display:Poppins,"Inter Variable",system-ui,sans-serif;
+ --text-muted:#a9bdd3;   /* 4.5:1+ on the navy surfaces */
+}
+/* Fonts: Inter for reading and numbers, Poppins for headings and brand (both self-hosted) */
+html,body,#root{font-family:var(--font-body)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3,.nav-brand b,.landing-brand b,.login-card h1,.presentation-mode header h1,.page-title h1{font-family:var(--font-display)!important;letter-spacing:.2px}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+button,input,select,textarea{font-family:inherit}
+
+/* Numbers line up in every table, purse and price */
+.ptable-price,.stable-money,.sold-cell,.metric-grid,.captain-metrics,.auction-stats,.players-table,.profile-grid,.max-price-preview,.max-price-hint,.presentation-hint,.live-player-price{font-variant-numeric:tabular-nums}
+
+/* Icons */
+.ui-icon{flex:none;display:inline-block;vertical-align:-0.18em}
+button:has(>.ui-icon),.download-main,.download-template{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.brand-mark{display:inline-grid!important;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f2b84b,#d9822b);color:#1b1205;box-shadow:0 6px 16px -6px rgba(242,184,75,.7)}
+.landing-brand .brand-mark{width:30px;height:30px;border-radius:9px}
+.login-logo{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#f2b84b,#d9822b);color:#1b1205;box-shadow:0 10px 24px -10px rgba(217,130,43,.8)}
+.footer-brand{display:inline-flex;align-items:center;gap:8px}
+.footer-brand .ui-icon{color:#f2b84b}
+.wheel-wrap .hub{display:grid;place-items:center;color:#d63d3a}
+
+/* Navigation: icon + label, clear current page, sign out set apart */
+.app-nav nav button{display:inline-flex;align-items:center;gap:7px;min-height:36px;font-size:12.5px!important;font-weight:700}
+.app-nav nav button .ui-icon{opacity:.8}
+.app-nav nav button.active .ui-icon{opacity:1}
+.nav-user button{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:12px!important}
+.nav-user .nav-signout{margin-left:6px;position:relative;background:transparent!important;border:1px solid rgba(255,120,120,.35)!important;color:#ffb4b4!important}
+.nav-user .nav-signout:before{content:"";position:absolute;left:-8px;top:6px;bottom:6px;width:1px;background:rgba(160,190,225,.25)}
+.nav-user .nav-signout:hover{background:rgba(255,90,90,.12)!important;border-color:rgba(255,120,120,.6)!important}
+@media(max-width:1280px){.app-nav nav button{padding-left:10px!important;padding-right:10px!important}}
+
+/* Legibility: nothing important below 11px; readable secondary text at 12px+ */
+.nav-brand small,.nav-user>span small,.team-money-grid span,.max-bid-banner small,.live-player-price small,.proj-top,.edit-form label,.team-card-title small,.team-edit-form label,.team-edit-preview,.metric-grid span,.tr.head,.live-player-card-main span,.landing-motion-card-main span,.side-player small,.ptable-head,.ptable-unsold .readd-small{font-size:11px!important}
+.player-main small,.ptable-player small,.stable-player small,.sold-cell small,.profile-grid small,.live-player-info small,.side-player>span,.status-bar,.config-grid.wide small,.auction-stats small,.captain-metrics small,.demo-box{font-size:12px!important}
+.nav-brand small,.nav-user>span small,.ptable-player small,.stable-player small,.sold-cell small,.profile-grid small{color:var(--text-muted)!important}
+
+/* Interaction states */
+button,select,.file-button,[role=button]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled,select:disabled,input:disabled{cursor:not-allowed!important;opacity:.45;filter:saturate(.6)}
+button:disabled:hover{transform:none!important;filter:saturate(.6)!important;box-shadow:none!important}
+.readd-small,.edit-player-btn,.remove-player-btn,.edit-btn,.ghost.small{min-height:28px;min-width:28px}
+.danger,.remove-player-btn{border-color:rgba(255,110,110,.45)}
+::selection{background:rgba(75,155,255,.35);color:#fff}
+
+/* Nav never clips items: below 1680px the links move to their own full-width row under brand + user */
+@media(max-width:1679px){
+ .app-nav{flex-wrap:wrap!important;height:auto!important;min-height:0!important;padding:10px 20px 0!important;row-gap:4px!important;align-items:center!important}
+ .app-nav .nav-brand{flex:1}
+ .app-nav nav{order:3;flex:1 1 100%!important;width:100%;overflow-x:auto!important;scrollbar-width:none;padding:2px 0 8px;gap:4px!important;justify-content:flex-start}
+ .app-nav nav::-webkit-scrollbar{display:none}
+ .app-nav nav button{flex:none;padding-left:12px!important;padding-right:12px!important}
+}
+@media(max-width:1279px){.app-nav nav{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:40px!important}}
