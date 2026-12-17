@@ -1,63 +1,185 @@
-# Spin Wheel Player Auction v9
+# Player Auction
 
-## New in v8
-- Presentation/projector mode with a large auction wheel and player profile.
-- Player profile displayed whenever a player is nominated by the wheel or picked directly.
-- Player master data now supports: Player Name, Base Price, Role, Batting Style, Bowling Style, Age, Location, Experience and Image.
-- Dummy player master workbook included at `public/dummy-player-list.xlsx`.
-- Dummy player images included at `public/player-images/`.
-- Player Prices page imports and exports all player characteristics and image references.
-- Live Auction left-side player list supports direct nomination; unsold players can be added back.
-- Presentation mode can be opened from Admin via `🖥 Presentation` or `🖥 PRESENTATION MODE`.
-- Captains remain read-only.
+A web app for running live player auctions for sports tournaments. Organizers register tournaments and teams, load players, and run a spin-wheel auction. Captains watch live from their own screens, and anyone with the public link can follow along.
 
-## Excel image note
-The browser uses SheetJS for Excel import. The reliable image field is the `Image` column. It can contain a filename from `public/player-images/` (for example `player-01.svg`) or a full web image URL. The UI also displays the image in the dummy workbook workflow. Embedded Excel drawing images are not reliably exposed by the browser-side SheetJS reader, so the filename/URL column is recommended for production imports.
+Built with React 18 + Vite, plain CSS, Supabase (sign-in, database with row-level security, realtime, storage) and SheetJS for Excel.
 
-## Demo accounts
-- Authentication uses Supabase email/password accounts. The old demo credentials are no longer enabled.
+---
 
-## Supabase authentication
-1. Create a Supabase project and enable Email authentication.
-2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the Supabase project settings.
-3. Run [`supabase/profiles.sql`](supabase/profiles.sql), then run [`supabase/tournaments.sql`](supabase/tournaments.sql) in the Supabase SQL Editor. The second script creates tournament registration tables and seeds **Winter Cricket Tournament**. If the photo bucket is missing, run [`supabase/player-photos.sql`](supabase/player-photos.sql) separately. Then run [`supabase/auction-state.sql`](supabase/auction-state.sql) so captains can watch the live auction: the admin’s auction is shared per tournament, captains get read-only live updates, and only approved admins can change it. To try the captain view, create a test user and run [`supabase/test-captain.sql`](supabase/test-captain.sql). Run [`supabase/admin-requests.sql`](supabase/admin-requests.sql) so admin sign-ups wait for approval: only nidhinauction@gmail.com can approve them, from **Admin Requests** in the app.
-4. Create users in Supabase Authentication. Add these user metadata fields when creating or editing each user:
-	- Admin: `{ "name": "Nidhin", "role": "admin" }` with email `nidhinauction@gmail.com`
-	- Captain: `{ "name": "Bulls Captain", "role": "captain", "team": "Watford Bulls" }`
-5. Signed-in users can open **Register** and join a tournament as a player, captain, or manager. Player registration stores full name, email, uploaded photo, category, and base price 1000. The photo must be JPG, PNG, or WebP and no larger than 5 MB.
-6. Captain and manager registrations are stored only in `tournament_members`; they never enter the player auction pool. Admins approve them and assign or confirm their team. All pending registrations are queued in `approval_notifications` for delivery to `nidhinauction@gmail.com`.
-7. The **Captains & Managers** page groups approved tournament leadership by team. Admins can open **Tournaments** and create additional tournaments.
-8. Restart the Vite server after changing `.env.local`.
+## How the whole thing works
 
-Admin accounts should be created or promoted from Supabase Authentication by an administrator. Public registration never directly creates an admin account. Approval email notifications require a Supabase Edge Function or other trusted backend with an email provider; the browser cannot safely send those notifications.
+1. **The platform owner (Super Admin)** runs the platform. Only `nidhinauction@gmail.com` has this role.
+2. **An organizer applies to be an admin.** On **Create account** they choose *Admin (tournament organizer)* and give their phone, organization and sport(s). An ID reference is optional. Their account waits for approval.
+3. **The Super Admin reviews the application** on the **Super Admin** page. They can approve it, ask for more information, or decline it with a reason. They can also suspend and reactivate admins and tournaments later.
+4. **The approved admin registers a tournament** on **Tournaments**. They enter its name and sport, an optional photo, and at least two teams. Each team needs a name and can have a logo.
+5. **The admin loads players** on **Player Prices & Master Data**. They can add them one by one or import an Excel sheet. Each player gets a serial number (**Sl No**), set by hand or with **Randomize Sl Nos**.
+6. **Captains and managers join the tournament.** They sign up as *Captain* and pick the tournament and their team, or the admin adds them by email. The tournament's admin approves the request on **Captains & Managers**.
+7. **The admin sets the rules** on **Configuration**:
+   - each team's purse and squad size;
+   - the spin length;
+   - how the maximum price per player is worked out;
+   - how many recent sales can be reversed.
+8. **The live auction** runs on **Live Auction**, or on **Presentation** mode for a projector:
+   - The admin spins the wheel. The wheel shows player **numbers**, not names or photos.
+   - The wheel stops on a number, and only that number is shown on every screen. The auctioneer can talk about the player before anyone knows who it is.
+   - The admin presses **Reveal player**, and the player's profile appears everywhere at the same moment.
+   - The admin records the winning team and price. A sale must be between the player's **base price** and that team's **maximum price**. They can also mark the player unsold.
+   - Recent sales can be **reversed** if needed, up to the limit set in Configuration. The money goes back to the team and the player returns to the pool.
+9. **Everyone follows along.**
+   - Captains watch the auction read-only and see their team's remaining purse and squad.
+   - With the tournament's **public link** turned on, anyone can watch without signing in.
+10. **Results:** **Sold Players**, **Team Purse & Squad**, and the **Workbook** Excel download.
 
-To send the queued notifications as real emails, create a Supabase Database Webhook on `public.approval_notifications` for `INSERT`, pointing to an Edge Function or email service such as Resend. Mark each delivered row by setting `sent_at`; the queue prevents approval requests from being lost.
+---
 
-## Run
+## Roles (personas)
+
+| Role | Who | In short |
+| --- | --- | --- |
+| **Super Admin** | `nidhinauction@gmail.com` only | Approves organizers and oversees every admin, tournament, team, captain and manager. Can suspend admins and tournaments. Watches other admins' auctions **view-only**. |
+| **Admin (organizer)** | Someone who applied as an admin and was approved | Runs **only their own** tournaments: teams, players, captains and managers, configuration and the live auction. |
+| **Captain / Manager** | Someone who signed up as a captain and was approved for a tournament, or was added by its admin | **Read-only** view of the tournaments they belong to, with their own team highlighted. |
+| **Public viewer** | Anyone with a tournament's public link (`?watch=…`) | Watches that tournament's live board. No sign-in, no controls, no contact details. |
+
+### What each role can open
+
+| Page | Super Admin | Admin | Captain / Manager | Public viewer |
+| --- | --- | --- | --- | --- |
+| Super Admin console | ✅ | — | — | — |
+| Live Auction | ✅ runs their own tournaments; others view-only | ✅ runs it | 👁 read-only | — |
+| Presentation (projector) | ✅ (own tournaments) | ✅ | — | — |
+| Tournaments (register / manage) | ✅ | ✅ own only | — | — |
+| Captains & Managers | 👁 (shows the tournament's admin) | ✅ approve, add, remove | 👁 read-only | — |
+| Configuration | 👁 for others' tournaments | ✅ | — | — |
+| Team Purse & Squad | 👁 | ✅ edit sold players | 👁 own team first | — |
+| Player Prices & Master Data | 👁 | ✅ edit, Sl No, import/export, reset | 👁 prices only, **no Sl No** | — |
+| Workbook download | ✅ | ✅ | — | — |
+| Sold Players | 👁 | 👁 | 👁 | — |
+| Public live board (`?watch=…`) | — | turns the link on/off | — | 👁 |
+
+✅ = can change things · 👁 = view only · — = not available. Opening a page you're not allowed to see by typing its address shows Live Auction instead.
+
+Every page has a **Selected tournament** picker in its header. Nothing is shown until a tournament is picked.
+- Admins see only their own tournaments.
+- Captains see only the tournaments they were approved for.
+- The Super Admin sees all tournaments, with other admins' tournaments marked *view only · run by &lt;admin&gt;*.
+
+---
+
+## Approval flows
+
+### 1. Organizer → Super Admin (admin access)
+
+| Status | What the applicant sees | How it gets there |
+| --- | --- | --- |
+| **Pending** | "Awaiting approval", with their details and a **Check approval status** button. No app pages. | Signs up choosing *Admin*. A notification is queued for the Super Admin. |
+| **More information needed** | The Super Admin's question, and a form to update their details and **resubmit** (which sets it back to Pending). | Super Admin clicks **Ask for info** and writes what's needed. |
+| **Approved** | The full admin menu. No tournaments until they register one. | Super Admin clicks **Approve**. |
+| **Declined** | "Request declined" with the reason. | Super Admin clicks **Decline** and gives a reason (required). |
+| **Suspended** | "Admin access suspended" with the reason. Their tournaments are paused. | Super Admin clicks **Suspend** on the admin (reason required). **Reactivate** restores access. |
+
+The Super Admin works from the **Super Admin** page:
+- The application queue is at the top.
+- Below it, every organizer is grouped with their tournaments, each tournament's teams, and each team's captain and manager.
+- That list has search, filters, and expand/collapse.
+
+### 2. Captain / Manager → Admin (tournament access)
+
+| Status | What the captain sees | How it gets there |
+| --- | --- | --- |
+| **Requested (pending)** | "No tournaments yet: ask the tournament's admin to approve your request." | Signs up choosing *Captain* and picks the tournament and team. |
+| **Approved** | That tournament in their picker, read-only, with their team first. | The tournament's admin clicks **Approve** on **Captains & Managers**, or adds them by email. |
+| **Declined / removed** | The tournament disappears from their picker. | The admin clicks **Decline**, or **Remove** on an approved leader. |
+
+Each team has at most one approved captain and one approved manager. A person can belong to several tournaments, with a different team in each. Admins only see and approve requests for **their own** tournaments.
+
+---
+
+## Live auction features
+
+- **Player numbers (Sl No):**
+  - Set per player on Player Prices & Master Data, or use **Randomize Sl Nos** to give everyone a unique random number from 1 to the number of players.
+  - Duplicate numbers are refused, and the Excel import/export includes the **Sl No** column.
+  - Numbers are shown **only to admins**, and only on the master data page. They never appear in the Live Auction player list.
+- **Spin, number, then reveal:**
+  - The wheel (Live Auction and Presentation) shows numbers.
+  - After a spin, every screen shows only the number until the admin presses **Reveal player**. That includes captains and the public link, and survives a page refresh.
+  - Picking a player directly by name shows them straight away.
+- **Price limits:** a sale is refused below the player's base price or above the winning team's maximum. The maximum is either a fixed amount per player, or calculated as the purse left minus the base price kept back for each player the team still needs. Editing a sold price later follows the same rule.
+- **Reverse sales:** reverse the last 1…N sales, with N set in Configuration (0 turns it off). Teams are refunded and players go back into the pool.
+- **Player details:** click a player in the Live Auction list, or a name on Player Prices & Master Data, to open a large profile (photo, role, styles, age, location, prices and status). Admins nominate from that pop-up on Live Auction; the Sl No appears only on the admin master-data page.
+- **Unsold players** can be added back one by one or all at once. **Rerun spinner** puts the current player back.
+- **Pop-ups and suggestions:**
+  - Confirmations and messages use in-app pop-ups.
+  - These fields suggest as you type: player names, sports, locations, captain/manager names, and the Super Admin search.
+
+---
+
+## Setting up Supabase
+
+1. Create a Supabase project and turn on **Email** sign-in.
+2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the project settings. Restart the dev server after changing it.
+3. In the Supabase **SQL Editor**, run these in order:
+   1. [`supabase/profiles.sql`](supabase/profiles.sql): accounts and profiles.
+   2. [`supabase/tournaments.sql`](supabase/tournaments.sql): tournaments and registrations. Seeds **Winter Cricket Tournament**.
+   3. [`supabase/player-photos.sql`](supabase/player-photos.sql): the player photo bucket, if it's missing.
+   4. [`supabase/auction-state.sql`](supabase/auction-state.sql): the shared live auction, one per tournament.
+   5. [`supabase/admin-requests.sql`](supabase/admin-requests.sql): admin applications.
+   6. [`supabase/personas.sql`](supabase/personas.sql): roles, approval flows, Super Admin functions, teams, the public board, and the tournament photo/logo bucket. **Re-run it whenever it changes.** It's safe to run again.
+   7. Optional test accounts: create `admin@test.com` yourself in **Authentication**, then run [`supabase/test-accounts.sql`](supabase/test-accounts.sql). It makes `nidhinauction@gmail.com` the Super Admin and `admin@test.com` the approved admin who owns the Winter Cricket tournament. [`supabase/test-captain.sql`](supabase/test-captain.sql) sets up a test captain.
+4. **Email notifications** for new requests are queued in `public.admin_request_notifications` and `public.approval_notifications`. To send them as real emails, add a Supabase Database Webhook on `INSERT` that calls an Edge Function or an email service such as Resend, and set `sent_at` on each row once delivered. The browser can't send these emails safely itself.
+
+Nobody can make themselves an admin from the app. Sign-ups always start as *pending*, users can't edit their own role or status, and only the Super Admin's functions change them.
+
+### Where access is enforced
+
+The rules above are enforced by the **database**, through row-level security and checked functions in `supabase/personas.sql`. Hiding things in the app is a second layer, not the protection itself.
+- **Admins:** only a tournament's own approved, non-suspended admin (or the Super Admin) can change its teams, members, players, auction or media.
+- **Captains:** can read only tournaments where their membership is approved and the tournament isn't suspended.
+- **Public link:** goes through a function that returns only that tournament's board. Player emails, phones, the auction history and the reversible-sales list are removed. While a player is hidden, only their number is sent.
+
+Known limits:
+- Captains' browsers receive the tournament's auction data, including player numbers, even though the app doesn't display the numbers to them.
+- Any signed-in user can list the names of active tournaments; this is needed for the sign-up form.
+
+---
+
+## Running locally
+
 ```bash
 npm install
 npm run dev
 ```
 
+`npm run build` builds the app for deployment (it does not run tests).
+
+## Excel import
+
+Import and export use SheetJS. Columns:
+- Sl No
+- Player Name
+- Base Price
+- Role
+- Batting Style
+- Bowling Style
+- Age
+- Location
+- Experience
+- Image
+
+For **Image**, use a filename from `public/player-images/` or a full image URL. Images embedded inside the Excel file can't be read reliably in the browser. A sample workbook is at `public/dummy-player-list.xlsx`.
+
 ## Acceptance tests
 
-The acceptance suite covers authentication, password reset, admin navigation, presentation mode, player add/edit/remove, Excel download, tournament creation, and captain-only navigation.
-
-Run everything with:
+The Playwright suite covers sign-in, password reset, admin navigation, presentation mode, player add/edit/remove, Excel download, tournament creation and captain-only navigation.
 
 ```bash
-npm run build
+npm test                  # build, then run the acceptance suite
+npm run test:acceptance   # run the acceptance suite only
 ```
 
-This builds the application and then executes the Playwright acceptance suite. Reports are generated in:
-
-- `test-results/acceptance-report.md` — concise pass/fail summary
-- `test-results/acceptance-report.json` — machine-readable test counts
-- `test-results/results.json` — Playwright raw results
-- `acceptance-reports/html/` — interactive HTML report
-
-To run only the browser acceptance suite:
-
-```bash
-npm run test:acceptance
-```
+Playwright's browsers must be installed first (`npx playwright install`). Reports are written to:
+- `test-results/acceptance-report.md`
+- `test-results/acceptance-report.json`
+- `test-results/results.json`
+- `acceptance-reports/html/`
