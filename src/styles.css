@@ -895,3 +895,57 @@ button:not(:disabled):not([role=row]):active{transform:scale(.96)!important;tran
 .app-dialog-suggestions li.active mark{color:#fff}
 .app-dialog-nomatch{margin:0;padding:10px 12px;color:#8fa6bf;font-size:13px}
 @media(prefers-reduced-motion:reduce){.app-dialog-suggestions li{transition:none}}
+
+/* Presentation: spun player's number, then reveal. */
+.player-number-reveal{display:grid;justify-items:center;align-content:center;gap:14px;min-height:420px;padding:36px 24px;border-radius:22px;border:1px solid #2b4d72;background:radial-gradient(circle at 50% 35%,rgba(27,111,196,.35),transparent 60%),linear-gradient(180deg,#10243b,#0a1828);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.player-number-kicker{color:#9fcaf0;font-weight:800;letter-spacing:4px;font-size:15px}
+.player-number-big{display:block;font-size:clamp(120px,18vw,220px);line-height:1;font-weight:900;color:#fff;text-shadow:0 0 40px rgba(115,169,216,.55),0 8px 0 rgba(0,0,0,.25);animation:numberPop .6s cubic-bezier(.2,1.4,.3,1)}
+.player-number-reveal p{margin:0;color:#c4d4e6;font-size:17px}
+.player-number-reveal .player-number-wait{color:#8fa6bf;font-size:15px}
+.reveal-player-btn{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:14px 32px;border:0;border-radius:14px;background:linear-gradient(180deg,#f2b640,#d9962a);color:#1b1205;font:inherit;font-size:18px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 12px 30px rgba(232,176,58,.35);transition:transform .15s,filter .15s}
+.reveal-player-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.reveal-player-btn:active{transform:scale(.97)}
+.reveal-player-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.presentation-profile-area .player-profile.large-profile{animation:revealIn .5s ease-out}
+@keyframes numberPop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes revealIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.player-number-big,.presentation-profile-area .player-profile.large-profile{animation:none}.reveal-player-btn{transition:none}}
+
+/* Live Auction / public board: smaller number card; player list without numbers. */
+.player-number-reveal.compact{min-height:0;padding:24px 18px;gap:10px;margin-top:14px}
+.player-number-reveal.compact .player-number-big{font-size:clamp(84px,10vw,130px)}
+.player-number-reveal.compact p{font-size:15px}
+.ptable-available .ptable-head,.ptable-available .ptable-row{grid-template-columns:minmax(0,1fr) 84px}
+
+/* Admin-only player number (Sl No). */
+.sl-badge{display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 7px;margin-right:8px;border-radius:7px;background:rgba(232,176,58,.16);border:1px solid rgba(232,176,58,.4);color:#ffd88a;font-size:12px;font-weight:800;letter-spacing:.2px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.ptable-player b .sl-badge{margin-right:6px;min-width:30px;height:20px;font-size:11px}
+.player-cell .sl-badge{flex:none}
+.randomize-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(232,176,58,.55)!important;background:rgba(232,176,58,.14)!important;color:#ffd88a!important;font-weight:800}
+.randomize-btn:hover{background:rgba(232,176,58,.24)!important}
+
+/* Enlarged player details pop-up. */
+.player-details{position:relative;width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:26px;padding:28px;border-radius:22px;background:linear-gradient(180deg,#10243b,#0a1828);border:1px solid #2b4d72;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:appDialogIn .26s cubic-bezier(.2,.9,.3,1.2);text-align:left}
+.player-details-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #3a5b7d;background:#0b1a2c;color:#dbe9fb;font-size:16px;cursor:pointer}
+.player-details-close:hover{background:#15345b}
+.player-details-close:focus-visible{outline:2px solid #9fcaf0;outline-offset:2px}
+.player-details-photo{position:relative}
+.player-details-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;border:1px solid #31516f;background:#071421;display:block}
+.player-details-sl{position:absolute;left:10px;top:10px;margin:0;height:28px;font-size:14px;background:rgba(10,24,40,.9)}
+.player-details-body{display:grid;align-content:start;gap:10px;min-width:0}
+.player-details-body h2{margin:0;color:#fff;font-size:clamp(26px,4vw,38px);line-height:1.1;overflow-wrap:anywhere;padding-right:40px}
+.player-details-status{justify-self:start;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#15345b;color:#cfe2fb}
+.player-details-status.sold{background:rgba(47,163,107,.18);color:#91e6b5}
+.player-details-status.block{background:rgba(232,176,58,.18);color:#ffd88a}
+.player-details-status.unsold{background:rgba(214,61,58,.18);color:#ffb4b4}
+.player-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 0}
+.player-details-grid div{padding:10px 12px;border-radius:12px;background:#0b1a2c;border:1px solid #23405f}
+.player-details-grid dt{color:#8fa6bf;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.player-details-grid dd{margin:3px 0 0;color:#fff;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.player-details-actions{margin-top:8px}
+.player-details-actions button{width:100%}
+.player-name-link{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(159,202,240,.4);text-underline-offset:3px}
+.player-name-link:hover{color:#9fcaf0;text-decoration-color:currentColor}
+.player-name-link:focus-visible{outline:2px solid #9fcaf0;outline-offset:2px;border-radius:4px}
+@media(max-width:640px){.player-details{grid-template-columns:1fr;padding:20px}.player-details-photo img{aspect-ratio:1;max-height:300px}}
+@media(prefers-reduced-motion:reduce){.player-details{animation:none}}

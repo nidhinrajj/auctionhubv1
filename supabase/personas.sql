@@ -449,6 +449,12 @@ begin
     st := jsonb_set(st, '{players}',
             coalesce((select jsonb_agg(p - 'email' - 'phone' - 'contact') from jsonb_array_elements(st -> 'players') p), '[]'::jsonb));
     st := st - 'history' - 'undoStack';
+    -- A spun player stays secret until the admin reveals them: show only their number.
+    if coalesce(st ->> 'hiddenPlayer', '') <> '' and st ->> 'hiddenPlayer' = st ->> 'current' then
+      st := st || jsonb_build_object('current', null, 'hiddenNumber',
+            (select coalesce(case when (e.p ->> 'slNo') ~ '^[0-9]+$' and (e.p ->> 'slNo')::int > 0 then (e.p ->> 'slNo')::int end, e.n::int) from jsonb_array_elements(st -> 'players') with ordinality e(p, n) where e.p ->> 'id' = st ->> 'hiddenPlayer' limit 1));
+    end if;
+    st := st - 'hiddenPlayer';
   end if;
   return jsonb_build_object('tournament', t.name, 'photo', t.photo_url, 'sport', t.sport, 'state', st);
 end;
