@@ -200,8 +200,9 @@ create policy "Approved admins create their own tournaments" on public.tournamen
   with check (public.is_approved_admin() and created_by = auth.uid());
 create policy "Owners manage their tournaments" on public.tournaments for update to authenticated
   using (public.can_manage_tournament(id)) with check (public.can_manage_tournament(id) or public.is_super_admin());
-create policy "Super Admin deletes tournaments" on public.tournaments for delete to authenticated
-  using (public.is_super_admin());
+-- A tournament's own admin (or the Super Admin) can delete it; its teams, members, players and auction go with it.
+create policy "Owners delete their tournaments" on public.tournaments for delete to authenticated
+  using (public.can_manage_tournament(id));
 
 -- Teams: names are visible to signed-in users (for join requests); only the tournament's admin changes them.
 create policy "View tournament teams" on public.tournament_teams for select to authenticated using (true);

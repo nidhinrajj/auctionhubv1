@@ -949,3 +949,12 @@ button:not(:disabled):not([role=row]):active{transform:scale(.96)!important;tran
 .player-name-link:focus-visible{outline:2px solid #9fcaf0;outline-offset:2px;border-radius:4px}
 @media(max-width:640px){.player-details{grid-template-columns:1fr;padding:20px}.player-details-photo img{aspect-ratio:1;max-height:300px}}
 @media(prefers-reduced-motion:reduce){.player-details{animation:none}}
+
+/* Delete tournament (admin's own tournaments). */
+.danger-zone{margin-top:22px;padding:16px 18px;border-radius:14px;border:1px solid rgba(214,61,58,.45);background:rgba(214,61,58,.07);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.danger-zone>div{flex:1 1 320px;min-width:0}
+.danger-zone .squad-note{margin:4px 0 0}
+.danger-btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #d63d3a;background:#b3261e;color:#fff;font-weight:800;letter-spacing:.4px;cursor:pointer;transition:background .2s}
+.danger-btn:hover:not(:disabled){background:#d63d3a}
+.danger-btn:focus-visible{outline:2px solid #ffb4b4;outline-offset:2px}
+.danger-btn:disabled{opacity:.6;cursor:wait}

@@ -28,7 +28,8 @@ Built with React 18 + Vite, plain CSS, Supabase (sign-in, database with row-leve
 9. **Everyone follows along.**
    - Captains watch the auction read-only and see their team's remaining purse and squad.
    - With the tournament's **public link** turned on, anyone can watch without signing in.
-10. **Results:** **Sold Players**, **Team Purse & Squad**, and the **Workbook** Excel download.
+10. **Deleting a tournament:** under **Tournaments → Manage tournament → Delete tournament**, the admin types the tournament's name to confirm. This permanently removes it with its teams, captains and managers, players, auction, public link and uploaded photos and logos. Only the tournament's own admin can do this (and not while the Super Admin has it suspended). The Super Admin can also delete tournaments at database level.
+11. **Results:** **Sold Players**, **Team Purse & Squad**, and the **Workbook** Excel download.
 
 ---
 
@@ -37,7 +38,7 @@ Built with React 18 + Vite, plain CSS, Supabase (sign-in, database with row-leve
 | Role | Who | In short |
 | --- | --- | --- |
 | **Super Admin** | `nidhinauction@gmail.com` only | Approves organizers and oversees every admin, tournament, team, captain and manager. Can suspend admins and tournaments. Watches other admins' auctions **view-only**. |
-| **Admin (organizer)** | Someone who applied as an admin and was approved | Runs **only their own** tournaments: teams, players, captains and managers, configuration and the live auction. |
+| **Admin (organizer)** | Someone who applied as an admin and was approved | Runs **only their own** tournaments: teams, players, captains and managers, configuration and the live auction. Can **delete** their own tournaments. |
 | **Captain / Manager** | Someone who signed up as a captain and was approved for a tournament, or was added by its admin | **Read-only** view of the tournaments they belong to, with their own team highlighted. |
 | **Public viewer** | Anyone with a tournament's public link (`?watch=…`) | Watches that tournament's live board. No sign-in, no controls, no contact details. |
 
@@ -48,7 +49,7 @@ Built with React 18 + Vite, plain CSS, Supabase (sign-in, database with row-leve
 | Super Admin console | ✅ | — | — | — |
 | Live Auction | ✅ runs their own tournaments; others view-only | ✅ runs it | 👁 read-only | — |
 | Presentation (projector) | ✅ (own tournaments) | ✅ | — | — |
-| Tournaments (register / manage) | ✅ | ✅ own only | — | — |
+| Tournaments (register / manage / delete) | ✅ own only | ✅ own only | — | — |
 | Captains & Managers | 👁 (shows the tournament's admin) | ✅ approve, add, remove | 👁 read-only | — |
 | Configuration | 👁 for others' tournaments | ✅ | — | — |
 | Team Purse & Squad | 👁 | ✅ edit sold players | 👁 own team first | — |
