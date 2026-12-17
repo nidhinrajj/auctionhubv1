@@ -12,7 +12,7 @@ Built with React 18 + Vite, plain CSS, Supabase (sign-in, database with row-leve
 2. **An organizer applies to be an admin.** On **Create account** they choose *Admin (tournament organizer)* and give their phone, organization and sport(s). An ID reference is optional. Their account waits for approval.
 3. **The Super Admin reviews the application** on the **Super Admin** page. They can approve it, ask for more information, or decline it with a reason. They can also suspend and reactivate admins and tournaments later.
 4. **The approved admin registers a tournament** on **Tournaments**. They enter its name and sport, an optional photo, and at least two teams. Each team needs a name and can have a logo.
-5. **The admin loads players** on **Player Prices & Master Data**. They can add them one by one or import an Excel sheet. Each player gets a serial number (**Sl No**), set by hand or with **Randomize Sl Nos**.
+5. **The admin loads players** on **Player Prices & Master Data**. A new tournament starts with **no players** and **only its own registered teams**; nothing is copied from other tournaments. The auction's teams follow the teams registered under **Manage tournament** (added, renamed or removed). **Reset Auction** clears every sale but keeps the player list and teams; **Remove All Players** empties the list (only when nothing is sold). They can add them one by one or import an Excel sheet. Each player gets a serial number (**Sl No**), set by hand or with **Randomize Sl Nos**.
 6. **Captains and managers join the tournament.** They sign up as *Captain* and pick the tournament and their team, or the admin adds them by email. The tournament's admin approves the request on **Captains & Managers**.
 7. **The admin sets the rules** on **Configuration**:
    - each team's purse and squad size;
@@ -37,7 +37,7 @@ Built with React 18 + Vite, plain CSS, Supabase (sign-in, database with row-leve
 
 | Role | Who | In short |
 | --- | --- | --- |
-| **Super Admin** | `nidhinauction@gmail.com` only | Approves organizers and oversees every admin, tournament, team, captain and manager. Can suspend admins and tournaments. Watches other admins' auctions **view-only**. |
+| **Super Admin** | `nidhinauction@gmail.com` only | Approves organizers and oversees every admin, tournament, team, captain and manager. Can suspend or delete admins and suspend tournaments. Never a player, captain or manager in any tournament (the database refuses it), and never listed among users or admins. Watches other admins' auctions **view-only**. |
 | **Admin (organizer)** | Someone who applied as an admin and was approved | Runs **only their own** tournaments: teams, players, captains and managers, configuration and the live auction. Can **delete** their own tournaments. |
 | **Captain / Manager** | Someone who signed up as a captain and was approved for a tournament, or was added by its admin | **Read-only** view of the tournaments they belong to, with their own team highlighted. |
 | **Public viewer** | Anyone with a tournament's public link (`?watch=…`) | Watches that tournament's live board. No sign-in, no controls, no contact details. |
@@ -77,12 +77,16 @@ Every page has a **Selected tournament** picker in its header. Nothing is shown 
 | **More information needed** | The Super Admin's question, and a form to update their details and **resubmit** (which sets it back to Pending). | Super Admin clicks **Ask for info** and writes what's needed. |
 | **Approved** | The full admin menu. No tournaments until they register one. | Super Admin clicks **Approve**. |
 | **Declined** | "Request declined" with the reason. | Super Admin clicks **Decline** and gives a reason (required). |
-| **Suspended** | "Admin access suspended" with the reason. Their tournaments are paused. | Super Admin clicks **Suspend** on the admin (reason required). **Reactivate** restores access. |
+| **Suspended** | **Can't sign in.** The sign-in form shows "Your admin access is suspended" with the reason, and anyone already signed in is signed out. Their tournaments are paused. | Super Admin clicks **Suspend** on the admin (reason required). **Reactivate** restores access. |
+| **Deleted** | The account no longer exists. | Super Admin clicks **Delete** on the admin and types their email to confirm. This permanently deletes the admin **and every tournament they run**, with its teams, captains and managers, players, auction results, public link and uploaded photos and logos. |
 
 The Super Admin works from the **Super Admin** page:
-- The application queue is at the top.
-- Below it, every organizer is grouped with their tournaments, each tournament's teams, and each team's captain and manager.
-- That list has search, filters, and expand/collapse.
+- **Number cards** at the top (Pending admins, Active admins, Tournaments, Running now, Join requests, Users) are clickable. Each one filters the page below to those details; clicking it again clears the filter.
+- The admin application queue.
+- **Organizers & tournaments:** every admin, grouped with their tournaments, each tournament's teams and each team's captain and manager. Opening an admin also lists everyone in their tournaments: **captains & managers** and **other users** (players and anyone else), with team, tournament and whether they're approved or waiting. Search, filters, and expand/collapse.
+- **People:** every user on the platform, including people an admin added by email who haven't signed up yet. It shows each person's account type, when they joined and last signed in, and every tournament they belong to, with the team, role, status and the admin who runs it. Filter by admin, by type (admins, captains & managers, other users, waiting approval, not signed up) or by search.
+
+The **Users** number counts sign-up accounts. Someone an admin approved or added by email appears in People as *Not signed up* until they create an account with that email.
 
 ### 2. Captain / Manager → Admin (tournament access)
 
