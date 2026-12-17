@@ -161,6 +161,30 @@ where p.role = 'captain' and p.approval_status = 'approved' and p.requested_role
   and exists (select 1 from public.tournament_teams tt where tt.tournament_id = t.id and tt.name = p.team)
 on conflict do nothing;
 
+-- The Super Admin oversees the platform and never joins a tournament as a player, captain or manager.
+delete from public.tournament_players tp
+using public.tournament_members m
+where tp.member_id = m.id
+  and (lower(coalesce(m.email, '')) = 'nidhinauction@gmail.com'
+       or m.user_id in (select u.id from auth.users u where lower(u.email) = 'nidhinauction@gmail.com'));
+delete from public.tournament_members m
+where lower(coalesce(m.email, '')) = 'nidhinauction@gmail.com'
+   or m.user_id in (select u.id from auth.users u where lower(u.email) = 'nidhinauction@gmail.com');
+
+create or replace function public.block_owner_membership()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if lower(coalesce(new.email, '')) = 'nidhinauction@gmail.com'
+     or exists (select 1 from auth.users u where u.id = new.user_id and lower(u.email) = 'nidhinauction@gmail.com') then
+    raise exception 'The Super Admin can''t be added to a tournament.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists block_owner_membership on public.tournament_members;
+create trigger block_owner_membership before insert or update of email, user_id on public.tournament_members
+for each row execute procedure public.block_owner_membership();
+
 -- Registration notifications go to the tournament's own admin.
 create or replace function public.queue_registration_notification()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -287,8 +311,9 @@ returns jsonb language plpgsql stable security definer set search_path = public 
 begin
   if not public.is_super_admin() then raise exception 'Only the platform owner can view platform statistics.'; end if;
   return jsonb_build_object(
-    'users', (select count(*) from auth.users),
-    'admins', (select count(*) from public.profiles where role = 'admin' and approval_status = 'approved'),
+    'users', (select count(*) from auth.users where lower(coalesce(email, '')) <> 'nidhinauction@gmail.com'),
+    'admins', (select count(*) from public.profiles p join auth.users u on u.id = p.id
+               where p.role = 'admin' and p.approval_status = 'approved' and lower(u.email) <> 'nidhinauction@gmail.com'),
     'pendingAdmins', (select count(*) from public.profiles where requested_role = 'admin' and approval_status in ('pending', 'info_requested')),
     'suspendedAdmins', (select count(*) from public.profiles where role = 'admin' and approval_status = 'suspended'),
     'tournaments', (select count(*) from public.tournaments),
@@ -332,6 +357,32 @@ begin
     and (requested_role = 'admin' or role = 'admin')
     and decision in ('approve', 'reject', 'info', 'suspend', 'reactivate');
   if not found then raise exception 'No admin account or application was found for this action.'; end if;
+  -- A suspended admin can't sign in (or stay signed in) until they're reactivated.
+  if decision in ('suspend', 'reactivate') then
+    begin
+      update auth.users set banned_until = case when decision = 'suspend' then 'infinity'::timestamptz end where id = target;
+    exception when others then null;  -- the app also signs suspended admins out
+    end;
+  end if;
+end;
+$$;
+
+-- Delete an admin with every tournament they run (teams, members, players and auction go with them).
+create or replace function public.super_admin_delete_admin(target uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare em text; removed int;
+begin
+  if not public.is_super_admin() then raise exception 'Only the platform owner can delete admins.'; end if;
+  if target = auth.uid() then raise exception 'You cannot delete your own account.'; end if;
+  select lower(u.email) into em from auth.users u where u.id = target;
+  if em = 'nidhinauction@gmail.com' then raise exception 'The Super Admin account cannot be deleted.'; end if;
+  if not exists (select 1 from public.profiles p where p.id = target and (p.role = 'admin' or p.requested_role = 'admin')) then
+    raise exception 'No admin account was found.';
+  end if;
+  with gone as (delete from public.tournaments t where t.created_by = target returning t.id)
+  select count(*) into removed from gone;
+  delete from auth.users where id = target;
+  return jsonb_build_object('tournaments', removed);
 end;
 $$;
 
@@ -392,8 +443,53 @@ begin
           from public.tournaments t where t.created_by = p.id), '[]'::jsonb)
       ) as o
       from public.profiles p join auth.users u on u.id = p.id
-      where p.role = 'admin' or exists (select 1 from public.tournaments t where t.created_by = p.id)
+      where (p.role = 'admin' or exists (select 1 from public.tournaments t where t.created_by = p.id))
+        and (lower(u.email) <> 'nidhinauction@gmail.com' or exists (select 1 from public.tournaments t where t.created_by = p.id))
     ) x
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- Every person on the platform for the Super Admin: accounts, plus people an admin added by email who
+-- haven't signed up yet. Each comes with their tournament memberships and the admin who runs each one.
+create or replace function public.super_admin_people()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_super_admin() then raise exception 'Only the platform owner can view platform users.'; end if;
+  return coalesce((
+    with mem as (
+      select m.user_id, lower(coalesce(m.email, '')) as em, m.full_name, m.created_at,
+             jsonb_build_object('id', m.id, 'tournamentId', t.id, 'tournament', t.name, 'adminId', t.created_by,
+                                'adminName', coalesce(nullif(ap.name, ''), au.email), 'team', m.team,
+                                'role', m.requested_role, 'status', m.approval_status, 'createdAt', m.created_at) as j
+      from public.tournament_members m
+      join public.tournaments t on t.id = m.tournament_id
+      left join public.profiles ap on ap.id = t.created_by
+      left join auth.users au on au.id = t.created_by
+    ), accts as (
+      select u.id, u.email::text as email, lower(u.email) as em, p.name, p.role, p.requested_role,
+             p.approval_status, u.created_at, u.last_sign_in_at
+      from auth.users u left join public.profiles p on p.id = u.id
+    ), people as (
+      select jsonb_build_object(
+        'id', a.id, 'email', a.email, 'hasAccount', true, 'isOwner', a.em = 'nidhinauction@gmail.com',
+        'name', coalesce(nullif(a.name, ''), (select nullif(x.full_name, '') from mem x where x.user_id = a.id or x.em = a.em limit 1), a.email),
+        'accountRole', a.role, 'requestedRole', a.requested_role, 'status', a.approval_status,
+        'createdAt', a.created_at, 'lastSignIn', a.last_sign_in_at,
+        'memberships', coalesce((select jsonb_agg(x.j order by x.created_at) from mem x where x.user_id = a.id or (a.em <> '' and x.em = a.em)), '[]'::jsonb)) as o
+      from accts a
+      where a.em <> 'nidhinauction@gmail.com'
+      union all
+      select jsonb_build_object(
+        'id', null, 'email', x.em, 'hasAccount', false, 'isOwner', false,
+        'name', coalesce(max(nullif(x.full_name, '')), x.em), 'accountRole', null, 'requestedRole', null, 'status', null,
+        'createdAt', min(x.created_at), 'lastSignIn', null,
+        'memberships', jsonb_agg(x.j order by x.created_at))
+      from mem x
+      where x.user_id is null and x.em <> '' and x.em <> 'nidhinauction@gmail.com' and not exists (select 1 from accts a where a.em = x.em)
+      group by x.em
+    )
+    select jsonb_agg(o order by lower(o ->> 'name')) from people
   ), '[]'::jsonb);
 end;
 $$;
@@ -466,6 +562,8 @@ revoke all on function public.super_admin_accounts() from public, anon;
 revoke all on function public.super_admin_review(uuid, text, text) from public, anon;
 revoke all on function public.super_admin_tournaments() from public, anon;
 revoke all on function public.super_admin_overview() from public, anon;
+revoke all on function public.super_admin_people() from public, anon;
+revoke all on function public.super_admin_delete_admin(uuid) from public, anon;
 revoke all on function public.super_admin_set_tournament_suspended(uuid, boolean) from public, anon;
 revoke all on function public.update_my_admin_application(text, text, text, text) from public, anon;
 grant execute on function public.platform_stats() to authenticated;
@@ -473,6 +571,8 @@ grant execute on function public.super_admin_accounts() to authenticated;
 grant execute on function public.super_admin_review(uuid, text, text) to authenticated;
 grant execute on function public.super_admin_tournaments() to authenticated;
 grant execute on function public.super_admin_overview() to authenticated;
+grant execute on function public.super_admin_people() to authenticated;
+grant execute on function public.super_admin_delete_admin(uuid) to authenticated;
 grant execute on function public.super_admin_set_tournament_suspended(uuid, boolean) to authenticated;
 grant execute on function public.update_my_admin_application(text, text, text, text) to authenticated;
 grant execute on function public.public_tournament_options() to anon, authenticated;

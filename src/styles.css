@@ -958,3 +958,63 @@ button:not(:disabled):not([role=row]):active{transform:scale(.96)!important;tran
 .danger-btn:hover:not(:disabled){background:#d63d3a}
 .danger-btn:focus-visible{outline:2px solid #ffb4b4;outline-offset:2px}
 .danger-btn:disabled{opacity:.6;cursor:wait}
+
+/* Type-ahead suggestions (SuggestInput). */
+.suggest-field{position:relative;min-width:0}
+.org-controls>.suggest-field{flex:1 1 280px}
+.org-controls>.suggest-field .org-search{width:100%}
+.suggest-list{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;display:grid;gap:2px;max-height:280px;overflow:auto;border-radius:12px;border:1px solid #2b4d72;background:#0b1a2c;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:suggestIn .16s ease-out}
+.suggest-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:8px 12px;border-radius:9px;color:#eef5ff;font-size:14px;font-weight:700;cursor:pointer;transition:background .12s}
+.suggest-list li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggest-list li small{flex:0 1 auto;min-width:0;color:#8fa6bf;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggest-list li.active{background:#155eaa}
+.suggest-list li.active small{color:#dbe9fb}
+.suggest-list mark{background:transparent;color:#ffd88a;text-decoration:underline;text-underline-offset:3px}
+.suggest-list li.active mark{color:#fff}
+@keyframes suggestIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.suggest-list{animation:none}.suggest-list li{transition:none}}
+
+/* Super Admin: clickable number cards. */
+button.super-stat{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+button.super-stat span{color:#9fb3c8;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+button.super-stat small{color:#7f98b3;font-size:12px;font-weight:700}
+button.super-stat:hover{border-color:#4a7197;transform:translateY(-2px)}
+button.super-stat:focus-visible{outline:2px solid #9fcaf0;outline-offset:2px}
+button.super-stat.active{border-color:#4f9be6;box-shadow:0 0 0 2px rgba(79,155,230,.35),0 12px 30px rgba(0,0,0,.3);background:linear-gradient(160deg,#163763,#0d2340)}
+button.super-stat.active small{color:#9fcaf0}
+.focus-ring{box-shadow:0 0 0 2px rgba(79,155,230,.55)}
+.focus-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 0;padding:6px 12px;border-radius:10px;background:rgba(79,155,230,.12);color:#cfe2fb;font-size:13px;font-weight:700}
+@media(prefers-reduced-motion:reduce){button.super-stat{transition:none}button.super-stat:hover{transform:none}}
+
+/* Super Admin: people under each organizer. */
+.org-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;padding:14px;border-radius:12px;background:#0a1727;border:1px solid #20395a}
+.org-people h4{margin:0 0 8px;color:#dbe9fb;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.org-people ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.org-people li{display:flex;align-items:center;gap:10px;min-width:0}
+.org-people li div{display:grid;min-width:0}
+.org-people li b{color:#fff;font-size:14px}
+.org-people li small{color:#8fa6bf;font-size:12px;overflow-wrap:anywhere}
+.org-people>.org-link-btn{grid-column:1/-1;justify-self:start}
+.org-avatar.tiny{width:28px;height:28px;font-size:11px;flex:0 0 auto}
+
+/* Super Admin: people list. */
+.people-admin-filter{min-height:42px;padding:8px 12px;border:1px solid #4a7197;border-radius:10px;background:#071421;color:#fff;font:inherit;font-size:14px}
+.org-filter{flex-wrap:wrap}
+.people-list{display:grid;gap:8px;margin-top:12px}
+.person-row{display:grid;grid-template-columns:42px minmax(180px,1.1fr) auto minmax(0,1.6fr);align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:#0b1a2c;border:1px solid #20395a}
+.person-row .org-who{min-width:0}
+.person-row .org-who span,.person-row .org-who small{overflow-wrap:anywhere}
+.person-memberships{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.membership{display:grid;gap:1px;padding:6px 10px;border-radius:10px;border:1px solid #2b4d72;background:#0e2138;font-size:12px;color:#cfe2fb;min-width:0}
+.membership b{color:#fff;font-size:13px}
+.membership small{color:#8fa6bf;font-weight:700}
+.membership.approved{border-color:rgba(47,163,107,.5)}
+.membership.pending{border-color:rgba(232,176,58,.55)}
+.membership.pending small{color:#ffd88a}
+.membership.rejected{opacity:.7}
+.status-pill.owner{background:rgba(232,176,58,.2);color:#ffd88a}
+.status-pill.member{background:#15345b;color:#cfe2fb}
+.status-pill.unsigned{background:rgba(143,166,191,.16);color:#b8c8da}
+@media(max-width:900px){.person-row{grid-template-columns:42px minmax(0,1fr) auto}.person-memberships{grid-column:2/-1}}
+@media(max-width:640px){.org-people{grid-template-columns:1fr}.person-row{grid-template-columns:36px minmax(0,1fr)}.person-row .status-pill{grid-column:2;justify-self:start}.person-memberships{grid-column:1/-1}}
+.danger-btn.small{min-height:36px;padding:0 14px;font-size:13px;letter-spacing:.2px}
