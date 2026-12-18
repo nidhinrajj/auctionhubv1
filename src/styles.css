@@ -1018,3 +1018,51 @@ button.super-stat.active small{color:#9fcaf0}
 @media(max-width:900px){.person-row{grid-template-columns:42px minmax(0,1fr) auto}.person-memberships{grid-column:2/-1}}
 @media(max-width:640px){.org-people{grid-template-columns:1fr}.person-row{grid-template-columns:36px minmax(0,1fr)}.person-row .status-pill{grid-column:2;justify-self:start}.person-memberships{grid-column:1/-1}}
 .danger-btn.small{min-height:36px;padding:0 14px;font-size:13px;letter-spacing:.2px}
+
+
+/* spin by category: chips above the wheel (Live Auction and Presentation) */
+.category-bar{width:100%;max-width:640px;margin:0 auto 14px;display:grid;gap:10px;text-align:left}
+.category-bar-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.category-bar-head span{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.category-bar-head b{font-weight:800;font-size:22px;line-height:1;color:#fff}
+.category-chips{display:flex;flex-wrap:wrap;gap:8px}
+.category-chips button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 8px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:rgba(255,255,255,.9);font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.category-chips button b{min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(255,255,255,.12);font-size:12.5px;font-weight:700}
+.category-chips button:hover:not(:disabled){border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+.category-chips button.active{background:#fff;border-color:#fff;color:#0B0F1A}
+.category-chips button.active b{background:#006FFF;color:#fff}
+.category-chips button:disabled{cursor:default}
+.category-chips button:disabled:not(.active){opacity:.6}
+.category-chips button:focus-visible{outline:2px solid #8EC5FF;outline-offset:2px}
+.category-empty{margin:0;padding:10px 14px;border-radius:12px;background:rgba(245,194,107,.12);border:1px solid rgba(245,194,107,.35);color:#F5C26B;font-size:14px}
+.presentation-wheel .category-bar{max-width:560px}
+
+/* Configuration: sport and how the wheel picks players */
+.sport-config .config-subhead{margin:22px 0 10px;font-size:13px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.8)}
+.spin-mode-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.spin-mode-choice label{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);cursor:pointer;transition:border-color .2s,background .2s}
+.spin-mode-choice label:hover{border-color:rgba(255,255,255,.3)}
+.spin-mode-choice label.active{border-color:#8EC5FF;background:rgba(0,111,255,.14)}
+.spin-mode-choice input{margin-top:3px;accent-color:#006FFF;width:18px;height:18px;flex:none}
+.spin-mode-choice span{display:grid;gap:4px}
+.spin-mode-choice b{color:#fff;font-size:15.5px;font-weight:600}
+.spin-mode-choice small{color:rgba(255,255,255,.78);font-size:14px;line-height:1.45}
+.sport-config .readonly-field{cursor:default;opacity:.85;background:rgba(255,255,255,.04)!important;border-style:dashed!important;pointer-events:none}
+
+/* One dropdown design across the app: same height, border, corners and chevron everywhere.
+   The sign-in card keeps its own light style. Equal specificity to the older per-page rules, so this later rule wins. */
+select:not(.login-card *){appearance:none;-webkit-appearance:none;-moz-appearance:none;min-height:44px;padding:0 42px 0 14px!important;border:1px solid #3d6188!important;border-radius:10px!important;background-color:#071421!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239cc4ef' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:12px 8px!important;color:#f7fbff!important;font-family:inherit;font-size:15px!important;font-weight:600!important;line-height:1.2!important;text-overflow:ellipsis;box-shadow:none;transition:border-color .18s,box-shadow .2s,background-color .18s}
+select:not(.login-card *):hover:not(:disabled){border-color:#6c9cc9!important;background-color:#0b1d30!important}
+select:not(.login-card *):focus{outline:none;border-color:#6fb2ff!important;box-shadow:0 0 0 3px rgba(75,155,255,.25)!important}
+select:not(.login-card *):focus-visible{outline:2px solid #6fb2ff;outline-offset:2px}
+select:not(.login-card *) option{background:#0b1a2b;color:#f7fbff;font-weight:500}
+/* text boxes in forms match the dropdowns: same height, corners and border */
+:is(.content-page,.auction-page,.presentation-mode,.tournament-gate,.app-dialog-backdrop) :is(input[type=text],input[type=number],input[type=email],input[type=search],input[type=url],input[type=tel],input[type=password],input:not([type])):not(.login-card *){min-height:44px;padding:0 14px!important;border:1px solid #3d6188!important;border-radius:10px!important;background-color:#071421!important;color:#f7fbff!important;font-size:15px!important;font-weight:500;box-sizing:border-box}
+:is(.content-page,.auction-page,.presentation-mode,.tournament-gate,.app-dialog-backdrop) input:not(.login-card *):hover:not(:disabled):not(:focus){border-color:#6c9cc9!important}
+:is(.content-page,.auction-page,.presentation-mode,.tournament-gate,.app-dialog-backdrop) input:not(.login-card *):focus{outline:none;border-color:#6fb2ff!important;box-shadow:0 0 0 3px rgba(75,155,255,.25)!important}
+.field .suggest-field,.field .suggest-field input{width:100%}
+/* Maximum price cards: plain-language rule, the formula on its own line, then an example */
+.max-mode-toggle button>span{display:grid;gap:8px;line-height:1.45}
+.max-mode-toggle .max-formula{display:block;padding:8px 12px;border-radius:8px;background:rgba(7,20,33,.7);border:1px solid rgba(111,178,255,.25);color:#dceaff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.max-mode-toggle .max-formula strong{color:#fff;font-weight:700}
+.max-mode-toggle .max-example{display:block;color:rgba(203,217,234,.8);font-size:13px}
