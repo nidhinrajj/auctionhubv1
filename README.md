@@ -120,6 +120,21 @@ Each team has at most one approved captain and one approved manager. A person ca
 
 ---
 
+## Design system
+
+The whole app uses one dark-glass look, taken from the "lucid" design brief:
+
+- **Backdrop:** the sign-in page uses the drawn arena. Once signed in, every page (Presentation and the public board included) sits on the stadium backdrop: navy sky, floodlights, crowd and ground.
+- **Type:** Geist for text and Instrument Serif italic for emphasis. Each page title ends in a serif word ("Live *Auction*", "Team Purse & *Squad*").
+- **Colour:** white text, white pill buttons for main actions, frosted glass pills for secondary ones, and blue (`#006FFF` / `#40A3FF`, light tone `#8EC5FF`) for prices, highlights and the spin buttons. Selected tabs are white pills, the same as the nav.
+- **Cards:** frosted glass panels with 28px corners. Stat tiles have the cut-corner shape, and the last tile in a row is blue. Pop-ups are solid dark glass.
+- **Sign-in page** (`src/LucidLanding.jsx`): a floodlit arena at night (its big screen reads "LOT 07 · ON THE BLOCK") sits behind misted glass. An auctioneer's gavel wipes the mist clear while the counter runs to 100%. Then the gavel strikes, the counter reads SOLD, and the arena turns to day. Scrolling dissolves it into the dark sections below. The arena and gavel are drawn in code in `src/landingArt.js`, so there are no image files to download. Motion uses the Web Animations API with no animation library. Users who ask for reduced motion skip the preloader and see the page at once.
+- **Files**, loaded in this order after `src/styles.css`:
+  - `src/lucid.css`: tokens (`--l-*`), type, shapes and the sign-in page.
+  - `src/lucid-dark.css`: generated. It holds a dark counterpart for every colour rule in `styles.css` and `lucid.css`. If you change colours in those files, run `python scripts/darken.py` from the project folder to regenerate it.
+  - `src/lucid-night.css`: the hand-written dark rules (backdrop, nav, pop-ups, fields, selected states).
+- **Assets:** no image files; the fonts come from Google Fonts (linked in `index.html`).
+
 ## Setting up Supabase
 
 1. Create a Supabase project and turn on **Email** sign-in.
