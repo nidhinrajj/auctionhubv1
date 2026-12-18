@@ -113,6 +113,13 @@ Each team has at most one approved captain and one approved manager. A person ca
 - **Price limits:** a sale is refused below the player's base price or above the winning team's maximum. The maximum is either a fixed amount per player, or calculated as the purse left minus the base price kept back for each player the team still needs. Editing a sold price later follows the same rule.
 - **Reverse sales:** reverse the last 1…N sales, with N set in Configuration (0 turns it off). Teams are refunded and players go back into the pool.
 - **Player details:** click a player in the Live Auction list, or a name on Player Prices & Master Data, to open a large profile (photo, role, styles, age, location, prices and status). Admins nominate from that pop-up on Live Auction; the Sl No appears only on the admin master-data page.
+- **Sport, roles and styles:**
+  - Each tournament's sport sets the player roles and the style questions (in `src/sports.js`). For example, cricket has Batsman, Bowler, All-Rounder and Wicketkeeper, with batting style for everyone and bowling style for bowlers and all-rounders. Football has Goalkeeper, Defender, Midfielder and Forward, with a position that depends on the role and a preferred foot.
+  - Supported sports: cricket, football, basketball, volleyball, kabaddi, hockey, badminton and tennis. Any other sport gets general roles, which the admin can replace with their own list on Configuration.
+  - The sport always comes from the tournament (set when it is created). Configuration → **Sport & player categories** shows it read-only, so it can't be switched to another sport.
+- **How the wheel picks players** (Configuration):
+  - **One wheel with every player**: as before.
+  - **One category at a time**: Live Auction and Presentation show a chip for each category with the number of players left. The admin picks one, and the wheel holds only those players. Captains see which category is spinning. Players whose role isn't one of the sport's roles are grouped under **Other**.
 - **Unsold players** can be added back one by one or all at once. **Rerun spinner** puts the current player back.
 - **Pop-ups and suggestions:**
   - Confirmations and messages use in-app pop-ups.
@@ -164,9 +171,8 @@ Import and export use SheetJS. Columns:
 - Sl No
 - Player Name
 - Base Price
-- Role
-- Batting Style
-- Bowling Style
+- Role (also read from a **Category** column)
+- One column per style of the sport, named as on the player form, e.g. **Batting style** and **Bowling style** for cricket, **Position** and **Preferred foot** for football. Headers are matched without regard to capitals.
 - Age
 - Location
 - Experience
